@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Slotcar Zeitmessung</title>
+    <style>
+      :root {
+        color-scheme: dark light;
+        --bg: #0b1020;
+        --bg-card: #151a2c;
+        --accent: #2dd4bf;
+        --accent-soft: rgba(45, 212, 191, 0.12);
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --danger: #f97373;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: radial-gradient(circle at top, #111827 0, #020617 55%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+      }
+
+      .page {
+        width: 100%;
+        max-width: 960px;
+        padding: 1.5rem 1.25rem 3rem;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      header h1 {
+        font-size: 1.4rem;
+        margin: 0;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+
+      .badge {
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 1rem;
+      }
+
+      @media (max-width: 768px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .card {
+        background: linear-gradient(145deg, #020617 0%, #020617 40%, #030712);
+        border-radius: 1rem;
+        padding: 1rem 1.1rem;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow:
+          0 18px 40px rgba(15, 23, 42, 0.9),
+          0 0 0 1px rgba(15, 23, 42, 0.8);
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .card-title {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      .status-pill {
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        background: radial-gradient(
+          circle at top left,
+          rgba(148, 163, 184, 0.12),
+          transparent 60%
+        );
+      }
+
+      .dot {
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 999px;
+        background: var(--muted);
+      }
+
+      .status-running .dot {
+        background: #22c55e;
+      }
+
+      .status-interrupted .dot {
+        background: #f97316;
+      }
+
+      .status-idle .dot {
+        background: #6b7280;
+      }
+
+      .status-running {
+        border-color: rgba(34, 197, 94, 0.6);
+        background: radial-gradient(
+          circle at top left,
+          rgba(34, 197, 94, 0.2),
+          transparent 60%
+        );
+      }
+
+      .status-interrupted {
+        border-color: rgba(249, 115, 22, 0.6);
+        background: radial-gradient(
+          circle at top left,
+          rgba(249, 115, 22, 0.2),
+          transparent 60%
+        );
+      }
+
+      .headline-time {
+        font-size: 2.4rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        margin: 0.2rem 0;
+      }
+
+      .headline-sub {
+        font-size: 0.85rem;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .pill {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+      }
+
+      .pill-warning {
+        border-color: rgba(249, 115, 22, 0.9);
+        color: #fed7aa;
+        background: rgba(249, 115, 22, 0.12);
+      }
+
+      .pill-accent {
+        border-color: rgba(45, 212, 191, 0.9);
+        color: #a5f3fc;
+        background: var(--accent-soft);
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .rows {
+        display: grid;
+        gap: 0.35rem;
+        margin-top: 0.6rem;
+        font-size: 0.85rem;
+      }
+
+      .row {
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .row span:last-child {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+      }
+
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.85rem;
+      }
+
+      input[type="number"] {
+        width: 4rem;
+        padding: 0.25rem 0.4rem;
+        border-radius: 0.5rem;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--text);
+        font: inherit;
+      }
+
+      button {
+        padding: 0.35rem 0.7rem;
+        border-radius: 999px;
+        border: none;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        background: radial-gradient(circle at top left, #22c55e, #16a34a);
+        color: #022c22;
+        box-shadow:
+          0 10px 25px rgba(16, 185, 129, 0.35),
+          0 0 0 1px rgba(22, 163, 74, 0.7);
+      }
+
+      button.secondary {
+        background: rgba(15, 23, 42, 0.95);
+        color: var(--muted);
+        box-shadow:
+          0 10px 25px rgba(15, 23, 42, 0.9),
+          0 0 0 1px rgba(148, 163, 184, 0.7);
+      }
+
+      button:active {
+        transform: translateY(1px);
+        box-shadow:
+          0 4px 12px rgba(15, 23, 42, 0.8),
+          0 0 0 1px rgba(22, 163, 74, 0.7);
+      }
+
+      button.secondary:active {
+        box-shadow:
+          0 4px 12px rgba(15, 23, 42, 0.8),
+          0 0 0 1px rgba(148, 163, 184, 0.7);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0.5rem;
+        font-size: 0.78rem;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 0.35rem 0.4rem;
+        border-bottom: 1px solid rgba(31, 41, 55, 0.95);
+      }
+
+      th {
+        font-weight: 500;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.7rem;
+      }
+
+      tr.highlight {
+        background: rgba(15, 118, 110, 0.18);
+      }
+
+      .tag {
+        padding: 0.1rem 0.35rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+
+      .tag-interrupted {
+        border-color: rgba(249, 115, 22, 0.9);
+        color: #fed7aa;
+        background: rgba(249, 115, 22, 0.1);
+      }
+
+      .tag-best {
+        border-color: rgba(45, 212, 191, 0.9);
+        color: #a5f3fc;
+        background: rgba(45, 212, 191, 0.12);
+      }
+
+      .footer-note {
+        margin-top: 0.75rem;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.7);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        z-index: 50;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: min(420px, 100%);
+        background: #020617;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        border-radius: 0.9rem;
+        padding: 1rem;
+        box-shadow: 0 20px 45px rgba(2, 6, 23, 0.9);
+      }
+
+      .modal-title {
+        margin: 0 0 0.4rem;
+        font-size: 1rem;
+      }
+
+      .modal-text {
+        margin: 0 0 0.8rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <div>
+          <h1>Slotcar Zeitmessung</h1>
+          <div class="muted" style="font-size: 0.8rem">
+            Eine Bahn · einfache Session · robuste Zeiten
+          </div>
+        </div>
+        <div class="badge" id="connection-badge">Verbinde ...</div>
+      </header>
+
+      <div class="grid">
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">Session & Runden</div>
+            <div id="status-pill" class="status-pill status-idle">
+              <span class="dot"></span>
+              <span id="status-label">Idle</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="headline-sub">
+              <span id="state-text">Bereit</span>
+              <span id="state-pill" class="pill pill-accent" style="display: none"
+                >Mit Unterbrechung</span
+              >
+            </div>
+            <div id="current-lap-time" class="headline-time">00:00,000</div>
+          </div>
+
+          <div class="rows">
+            <div class="row">
+              <span>Letzte Runde</span>
+              <span id="last-lap">-</span>
+            </div>
+            <div class="row">
+              <span>Beste Runde</span>
+              <span id="best-lap">-</span>
+            </div>
+            <div class="row">
+              <span>Letzter Sensor</span>
+              <span id="last-sensor">-</span>
+            </div>
+            <div class="row">
+              <span>Erkannte Sensoren</span>
+              <span id="seen-sensors">-</span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="field">
+              <label for="start-sensor-input">Startsensor</label>
+              <input
+                type="number"
+                id="start-sensor-input"
+                min="0"
+                step="1"
+                inputmode="numeric"
+              />
+              <button id="btn-set-start-sensor" type="button">
+                <span>Setzen</span>
+              </button>
+            </div>
+            <div class="field">
+              <button id="btn-trigger-interruption" type="button">
+                Unterbrechung
+              </button>
+            </div>
+            <div class="field">
+              <button id="btn-reset" type="button" class="secondary">
+                Session zuruecksetzen
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">Rundentabelle</div>
+          </div>
+
+          <div style="max-height: 320px; overflow: auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Zeit</th>
+                  <th>Hinweis</th>
+                </tr>
+              </thead>
+              <tbody id="laps-body">
+                <tr>
+                  <td colspan="3" class="muted">Noch keine Runden</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="footer-note">
+            Langsame Runden mit Abflug werden bewusst gezaehlt. Die laufende
+            Runde bleibt aktiv, bis der Startsensor erneut ausgeloest wird oder
+            du die Session zuruecksetzt.
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="interruption-modal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-card">
+        <h2 class="modal-title">Unterbrechung erkannt</h2>
+        <p class="modal-text">
+          Soll die Unterbrechung als Pause, technischer Defekt oder Unfall
+          markiert werden?
+        </p>
+        <div class="modal-actions">
+          <button id="btn-mark-pause" type="button">Pause</button>
+          <button id="btn-mark-defect" type="button">Technischer Defekt</button>
+          <button id="btn-mark-accident" type="button" class="secondary">
+            Unfall
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function formatTime(ms) {
+        if (ms == null || isNaN(ms)) return "00:00,000";
+        const totalSeconds = Math.floor(ms / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        const millis = ms % 1000;
+        const pad = (n, size) => String(n).padStart(size, "0");
+        return `${pad(minutes, 2)}:${pad(seconds, 2)},${pad(millis, 3)}`;
+      }
+
+      let lastSnapshot = null;
+      let lastSnapshotAt = null;
+      let interruptionModalHandledLapStartMs = null;
+
+      function setInterruptionModalOpen(isOpen) {
+        const modal = document.getElementById("interruption-modal");
+        if (!modal) return;
+        modal.classList.toggle("open", isOpen);
+        modal.setAttribute("aria-hidden", isOpen ? "false" : "true");
+      }
+
+      function applySnapshot(snapshot) {
+        lastSnapshot = snapshot;
+        lastSnapshotAt = Date.now();
+
+        const status = snapshot.status;
+        const statusPill = document.getElementById("status-pill");
+        const statusLabel = document.getElementById("status-label");
+        const stateText = document.getElementById("state-text");
+        const statePill = document.getElementById("state-pill");
+        const currentLapTimeEl = document.getElementById("current-lap-time");
+        const lastLapEl = document.getElementById("last-lap");
+        const bestLapEl = document.getElementById("best-lap");
+        const lastSensorEl = document.getElementById("last-sensor");
+        const startSensorInput = document.getElementById("start-sensor-input");
+        const seenSensorsEl = document.getElementById("seen-sensors");
+
+        statusPill.classList.remove(
+          "status-idle",
+          "status-running",
+          "status-interrupted",
+        );
+        const isInit = !!snapshot.initializationMode;
+
+        if (status === "running") {
+          statusPill.classList.add("status-running");
+          statusLabel.textContent = "Running";
+          stateText.textContent = isInit
+            ? "Initialisierung: fahre ein paar Runden"
+            : "Laeuft";
+        } else if (status === "interrupted") {
+          statusPill.classList.add("status-interrupted");
+          statusLabel.textContent = "Interrupted";
+          stateText.textContent = isInit
+            ? "Initialisierung unterbrochen"
+            : "Unterbrechung erkannt";
+        } else {
+          statusPill.classList.add("status-idle");
+          statusLabel.textContent = "Idle";
+          stateText.textContent = isInit
+            ? "Bereit fuer Initialisierungsrunden"
+            : "Bereit";
+        }
+
+        statePill.style.display = snapshot.currentLapInterrupted
+          ? "inline-flex"
+          : "none";
+
+        if (snapshot.status === "interrupted" && snapshot.currentLapInterrupted) {
+          const lapStart = snapshot.currentLapStartMs ?? -1;
+          if (interruptionModalHandledLapStartMs !== lapStart) {
+            setInterruptionModalOpen(true);
+          }
+        } else {
+          setInterruptionModalOpen(false);
+        }
+
+        currentLapTimeEl.textContent = formatTime(snapshot.currentLapTimeMs);
+
+        if (snapshot.lastLap) {
+          let txt = `#${snapshot.lastLap.number} · ${formatTime(
+            snapshot.lastLap.durationMs,
+          )}`;
+          if (snapshot.lastLap.interrupted) {
+            txt += " (mit Unterbrechung)";
+          }
+          lastLapEl.textContent = txt;
+        } else {
+          lastLapEl.textContent = "-";
+        }
+
+        if (snapshot.bestLap) {
+          let txt = `#${snapshot.bestLap.number} · ${formatTime(
+            snapshot.bestLap.durationMs,
+          )}`;
+          if (snapshot.bestLap.interrupted) {
+            txt += " (mit Unterbrechung)";
+          }
+          bestLapEl.textContent = txt;
+        } else {
+          bestLapEl.textContent = "-";
+        }
+
+        if (snapshot.lastSensorId != null) {
+          const lastDiff =
+            snapshot.lastEventAtMs != null
+              ? Math.max(0, Date.now() - snapshot.lastEventAtMs)
+              : null;
+          const seconds = lastDiff != null ? (lastDiff / 1000).toFixed(1) : "?";
+          lastSensorEl.textContent = `#${snapshot.lastSensorId} · vor ${seconds}s`;
+        } else {
+          lastSensorEl.textContent = "-";
+        }
+
+        if (snapshot.startSensorId != null) {
+          startSensorInput.value = snapshot.startSensorId;
+        } else {
+          startSensorInput.value = "";
+        }
+
+        if (snapshot.seenSensors && snapshot.seenSensors.length > 0) {
+          seenSensorsEl.textContent = snapshot.seenSensors
+            .map((id) => `#${id}`)
+            .join(", ");
+        } else {
+          seenSensorsEl.textContent = "-";
+        }
+
+        const tbody = document.getElementById("laps-body");
+        tbody.innerHTML = "";
+        if (!snapshot.laps || snapshot.laps.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 3;
+          td.textContent = "Noch keine Runden";
+          td.className = "muted";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        } else {
+          const bestLapId = snapshot.bestLap ? snapshot.bestLap.number : null;
+          snapshot.laps.forEach((lap) => {
+            const tr = document.createElement("tr");
+            if (lap.number === bestLapId) {
+              tr.classList.add("highlight");
+            }
+            const tdNum = document.createElement("td");
+            tdNum.textContent = lap.number;
+            const tdTime = document.createElement("td");
+            tdTime.textContent = formatTime(lap.durationMs);
+            const tdHint = document.createElement("td");
+
+            if (lap.interrupted || lap.isBest || lap.notes) {
+              const wrap = document.createElement("div");
+              wrap.style.display = "flex";
+              wrap.style.gap = "0.25rem";
+
+              if (lap.interrupted) {
+                const tag = document.createElement("span");
+                tag.className = "tag tag-interrupted";
+                tag.textContent = "Mit Unterbrechung";
+                wrap.appendChild(tag);
+              }
+              if (lap.notes) {
+                const tag = document.createElement("span");
+                tag.className = "tag";
+                tag.textContent = lap.notes;
+                wrap.appendChild(tag);
+              }
+              if (lap.isBest) {
+                const tag = document.createElement("span");
+                tag.className = "tag tag-best";
+                tag.textContent = "Beste Runde";
+                wrap.appendChild(tag);
+              }
+              tdHint.appendChild(wrap);
+            } else {
+              tdHint.textContent = "";
+            }
+
+            tr.appendChild(tdNum);
+            tr.appendChild(tdTime);
+            tr.appendChild(tdHint);
+            tbody.appendChild(tr);
+          });
+        }
+      }
+
+      async function postJson(url, body) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) {
+          throw new Error(`Request failed: ${res.status}`);
+        }
+        return res.json().catch(() => null);
+      }
+
+      function setupControls() {
+        const startSensorInput = document.getElementById("start-sensor-input");
+        const btnSetStart = document.getElementById("btn-set-start-sensor");
+        const btnTriggerInterruption = document.getElementById(
+          "btn-trigger-interruption",
+        );
+        const btnReset = document.getElementById("btn-reset");
+        const btnMarkPause = document.getElementById("btn-mark-pause");
+        const btnMarkDefect = document.getElementById("btn-mark-defect");
+        const btnMarkAccident = document.getElementById("btn-mark-accident");
+
+        async function classifyInterruption(label, errorMessage) {
+          const lapStart = lastSnapshot?.currentLapStartMs ?? null;
+          const result = await postJson("/api/interruption-label", { label });
+          if (!result?.ok) {
+            throw new Error(errorMessage);
+          }
+          interruptionModalHandledLapStartMs = lapStart;
+          setInterruptionModalOpen(false);
+        }
+
+        btnSetStart.addEventListener("click", async () => {
+          const id = parseInt(startSensorInput.value, 10);
+          if (Number.isNaN(id)) return;
+          try {
+            await postJson("/api/start-sensor", { sensorId: id });
+          } catch (e) {
+            console.error(e);
+            alert("Konnte Startsensor nicht setzen.");
+          }
+        });
+
+        btnTriggerInterruption.addEventListener("click", async () => {
+          try {
+            const result = await postJson("/api/interrupt", {});
+            if (!result?.ok) {
+              alert("Zurzeit gibt es keine laufende Runde fuer eine Unterbrechung.");
+            }
+          } catch (e) {
+            console.error(e);
+            alert("Konnte Unterbrechung nicht ausloesen.");
+          }
+        });
+
+        btnReset.addEventListener("click", async () => {
+          if (!confirm("Session wirklich zuruecksetzen?")) return;
+          try {
+            await postJson("/api/reset", {});
+            interruptionModalHandledLapStartMs = null;
+            setInterruptionModalOpen(false);
+          } catch (e) {
+            console.error(e);
+            alert("Konnte Session nicht zuruecksetzen.");
+          }
+        });
+
+        btnMarkPause.addEventListener("click", async () => {
+          try {
+            await classifyInterruption(
+              "pause",
+              "Konnte Unterbrechung nicht als Pause markieren.",
+            );
+          } catch (e) {
+            console.error(e);
+            alert("Konnte Unterbrechung nicht als Pause markieren.");
+          }
+        });
+
+        btnMarkDefect.addEventListener("click", async () => {
+          try {
+            await classifyInterruption(
+              "technical_defect",
+              "Konnte Unterbrechung nicht als Defekt markieren.",
+            );
+          } catch (e) {
+            console.error(e);
+            alert("Konnte Unterbrechung nicht als Defekt markieren.");
+          }
+        });
+
+        btnMarkAccident.addEventListener("click", async () => {
+          try {
+            await classifyInterruption(
+              "accident",
+              "Konnte Unterbrechung nicht als Unfall markieren.",
+            );
+          } catch (e) {
+            console.error(e);
+            alert("Konnte Unterbrechung nicht als Unfall markieren.");
+          }
+        });
+      }
+
+      function setupSSE() {
+        const badge = document.getElementById("connection-badge");
+        const es = new EventSource("/api/stream");
+
+        es.onopen = () => {
+          badge.textContent = "Live verbunden";
+          badge.style.borderColor = "rgba(45, 212, 191, 0.9)";
+          badge.style.color = "#a5f3fc";
+        };
+
+        es.onerror = () => {
+          badge.textContent = "Verbindung getrennt";
+          badge.style.borderColor = "rgba(248, 113, 113, 0.9)";
+          badge.style.color = "#fecaca";
+        };
+
+        es.onmessage = (event) => {
+          if (!event.data) return;
+          try {
+            const snapshot = JSON.parse(event.data);
+            applySnapshot(snapshot);
+          } catch (e) {
+            console.error("Fehler beim Parsen von Snapshot", e);
+          }
+        };
+
+        setInterval(() => {
+          if (!lastSnapshot) return;
+          const now = Date.now();
+          const diff = now - lastSnapshotAt;
+          const snapshotCopy = { ...lastSnapshot };
+          if (
+            snapshotCopy.status === "running" &&
+            snapshotCopy.currentLapStartMs != null
+          ) {
+            snapshotCopy.currentLapTimeMs =
+              (lastSnapshot.currentLapTimeMs || 0) + diff;
+          }
+          applySnapshot(snapshotCopy);
+        }, 200);
+      }
+
+      async function init() {
+        setupControls();
+        try {
+          const res = await fetch("/api/session");
+          if (res.ok) {
+            const snapshot = await res.json();
+            applySnapshot(snapshot);
+          }
+        } catch (e) {
+          console.error(e);
+        }
+        setupSSE();
+      }
+
+      window.addEventListener("load", init);
+    </script>
+  </body>
+</html>
