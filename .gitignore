@@ -18,3 +18,5 @@ env/
 dist/
 build/
 *.egg-info/
+
+esp32/slotcar-sensor/config.h

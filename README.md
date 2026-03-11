@@ -1,23 +1,23 @@
 # Slotcar-Zeitmessung (V1)
 
-Einfache Zeitmessung für eine Slotcar-/Carrera-Bahn mit MQTT-Sensoren (ESP32), FastAPI-Backend und kleiner Weboberfläche.
+Einfache Zeitmessung fuer eine Slotcar-/Carrera-Bahn mit MQTT-Sensoren (ESP32), FastAPI-Backend und kleiner Weboberflaeche.
 
 ## Voraussetzungen
 
 - Python 3.10 oder neuer
-- Lokaler MQTT-Broker (z.B. Mosquitto) im Heimnetz
+- Lokaler MQTT-Broker im Heimnetz, z. B. Mosquitto
 
 ## Installation
 
 ```bash
 python -m venv venv
-venv\Scripts\activate  # unter Windows
+venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
 ## Konfiguration
 
-Standardwerte (können über Umgebungsvariablen überschrieben werden):
+Standardwerte fuer das Backend, die ueber Umgebungsvariablen ueberschrieben werden koennen:
 
 - `MQTT_HOST` (Standard: `192.168.2.186`)
 - `MQTT_PORT` (Standard: `1883`)
@@ -31,11 +31,11 @@ Optional kannst du eine `.env` im Projektverzeichnis anlegen.
 uvicorn app.main:app --reload
 ```
 
-Danach ist die Weboberfläche typischerweise unter `http://localhost:8080/` erreichbar.
+Danach ist die Weboberflaeche typischerweise unter `http://localhost:8080/` erreichbar.
 
 ## MQTT-Eventformat
 
-Die Sensor-Events sollen als JSON gesendet werden, z.B.:
+Die Sensor-Events sollen als JSON gesendet werden, zum Beispiel:
 
 ```json
 {
@@ -46,5 +46,15 @@ Die Sensor-Events sollen als JSON gesendet werden, z.B.:
 }
 ```
 
-Diese Events werden vom Backend empfangen und für die Zeitmessung verwendet.
+Diese Events werden vom Backend empfangen und fuer die Zeitmessung verwendet.
 
+## ESP32 / Arduino-Sketch
+
+Der ESP32-Sketch liegt unter `esp32/slotcar-sensor/ESP32_SlotCar.ino`.
+
+Vor dem Flashen:
+
+1. `esp32/slotcar-sensor/config.example.h` nach `esp32/slotcar-sensor/config.h` kopieren
+2. WLAN, MQTT-Broker, `DEVICE_ID` und `BAHN` in `config.h` anpassen
+
+`config.h` ist in `.gitignore` eingetragen, damit keine lokalen Zugangsdaten in GitHub landen.
