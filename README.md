@@ -33,6 +33,63 @@ uvicorn app.main:app --reload
 
 Danach ist die Weboberflaeche typischerweise unter `http://localhost:8080/` erreichbar.
 
+## Docker
+
+### Raspberry Pi (64-bit)
+
+Dieses Projekt ist fuer Raspberry Pi OS 64-bit (`linux/arm64`) vorbereitet.
+
+Image direkt auf dem Raspberry Pi bauen:
+
+```bash
+docker build -t slotcar-timing .
+```
+
+Container auf dem Raspberry Pi starten:
+
+```bash
+docker run --rm -p 8080:8080 ^
+  -e MQTT_HOST=192.168.1.10 ^
+  -e MQTT_PORT=1883 ^
+  -e MQTT_TOPIC=slotcar/sensor ^
+  -e PORT=8080 ^
+  slotcar-timing
+```
+
+Danach ist die Weboberflaeche unter `http://<raspberrypi-ip>:8080/` erreichbar.
+
+Wichtig: `MQTT_HOST` muss auf die IP-Adresse oder den Hostnamen deines MQTT-Brokers im Heimnetz gesetzt werden, zum Beispiel `192.168.1.50` oder `mosquitto.local`.
+
+Alternativ mit Docker Compose auf dem Raspberry Pi:
+
+```bash
+docker compose up -d --build
+```
+
+Vor dem Start in `compose.yaml` den Wert von `MQTT_HOST` auf deinen Broker anpassen.
+
+### Cross-Build von einem anderen Rechner
+
+Wenn du das Image nicht auf dem Raspberry Pi selbst bauen willst, kannst du mit Docker Buildx ein ARM64-Image erstellen:
+
+```bash
+docker buildx build --platform linux/arm64 -t slotcar-timing:pi .
+```
+
+Falls du das Image direkt in eine Registry pushen willst:
+
+```bash
+docker buildx build --platform linux/arm64 -t <registry>/slotcar-timing:pi --push .
+```
+
+Oder lokal als Archiv exportieren:
+
+```bash
+docker buildx build --platform linux/arm64 -t slotcar-timing:pi --output type=docker .
+```
+
+Der Container selbst wird weiterhin mit `uvicorn app.main:app --host 0.0.0.0 --port 8080` gestartet und ist damit im Netzwerk des Raspberry Pi erreichbar.
+
 ## MQTT-Eventformat
 
 Die Sensor-Events sollen als JSON gesendet werden, zum Beispiel:
