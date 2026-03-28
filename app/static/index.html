@@ -892,6 +892,15 @@
         modal.setAttribute("aria-hidden", isOpen ? "false" : "true");
       }
 
+      function syncInputValue(input, nextValue) {
+        if (!input) return;
+        // Live-Snapshots duerfen aktive Eingaben nicht ueberschreiben.
+        if (document.activeElement === input) return;
+        if (input.value !== nextValue) {
+          input.value = nextValue;
+        }
+      }
+
       function applySnapshot(snapshot) {
         lastSnapshot = snapshot;
         lastSnapshotAt = Date.now();
@@ -992,11 +1001,12 @@
         }
 
         if (snapshot.interruptionTimeoutMs != null) {
-          interruptionTimeoutInput.value = (
-            snapshot.interruptionTimeoutMs / 1000
-          ).toFixed(1);
+          syncInputValue(
+            interruptionTimeoutInput,
+            (snapshot.interruptionTimeoutMs / 1000).toFixed(1),
+          );
         } else {
-          interruptionTimeoutInput.value = "";
+          syncInputValue(interruptionTimeoutInput, "");
         }
 
         interruptionTimeoutEl.textContent = formatSeconds(
@@ -1004,9 +1014,9 @@
         );
 
         if (snapshot.startSensorId != null) {
-          startSensorInput.value = snapshot.startSensorId;
+          syncInputValue(startSensorInput, String(snapshot.startSensorId));
         } else {
-          startSensorInput.value = "";
+          syncInputValue(startSensorInput, "");
         }
 
         if (snapshot.seenSensors && snapshot.seenSensors.length > 0) {
