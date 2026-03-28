@@ -23,7 +23,7 @@ Standardwerte fuer das Backend, die ueber Umgebungsvariablen ueberschrieben werd
 - `MQTT_PORT` (Standard: `1883`)
 - `MQTT_TOPIC` (Standard: `slotcar/sensor`)
 
-Optional kannst du eine `.env` im Projektverzeichnis anlegen.
+Optional kannst du eine `.env` im Projektverzeichnis anlegen. Eine Vorlage liegt als `.env.example` bereit.
 
 ## Start
 

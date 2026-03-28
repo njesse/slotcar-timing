@@ -2,12 +2,13 @@ services:
   slotcar-timing:
     build:
       context: .
+    image: slotcar-timing:latest
     platform: linux/arm64
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "${PORT:-8080}:8080"
     environment:
-      MQTT_HOST: 192.168.2.186
-      MQTT_PORT: "1883"
-      MQTT_TOPIC: slotcar/sensor
-      PORT: "8080"
+      MQTT_HOST: ${MQTT_HOST:-192.168.2.186}
+      MQTT_PORT: ${MQTT_PORT:-1883}
+      MQTT_TOPIC: ${MQTT_TOPIC:-slotcar/sensor}
+      PORT: ${PORT:-8080}

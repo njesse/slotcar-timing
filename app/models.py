@@ -36,6 +36,7 @@ class SessionSnapshot(BaseModel):
     currentLapTimeMs: Optional[int]
     currentLapInterrupted: bool
     currentLapInterruptionLabel: Optional[str]
+    interruptionTimeoutMs: int
     initializationMode: bool
     seenSensors: List[int]
     startSensorId: Optional[int]
@@ -48,6 +49,10 @@ class SessionSnapshot(BaseModel):
 
 class StartSensorUpdate(BaseModel):
     sensorId: int
+
+
+class InterruptionTimeoutUpdate(BaseModel):
+    interruptionTimeoutMs: int = Field(..., ge=500, le=600000)
 
 
 class InterruptionLabelUpdate(BaseModel):

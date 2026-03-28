@@ -7,84 +7,212 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <title>Slotcar Zeitmessung</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
-        color-scheme: dark light;
-        --bg: #0b1020;
-        --bg-card: #151a2c;
+        color-scheme: dark;
+        --bg-deep: #020617;
         --accent: #2dd4bf;
-        --accent-soft: rgba(45, 212, 191, 0.12);
-        --text: #e5e7eb;
-        --muted: #9ca3af;
+        --accent-dim: rgba(45, 212, 191, 0.14);
+        --accent-glow: rgba(45, 212, 191, 0.35);
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: rgba(148, 163, 184, 0.22);
+        --border-strong: rgba(148, 163, 184, 0.4);
         --danger: #f97373;
+        --card-bg: linear-gradient(
+          165deg,
+          rgba(15, 23, 42, 0.92) 0%,
+          rgba(2, 6, 23, 0.98) 48%,
+          rgba(2, 6, 23, 1) 100%
+        );
+        --radius: 1.125rem;
+        --shadow-card: 0 4px 7px rgba(0, 0, 0, 0.18),
+          0 22px 48px rgba(2, 6, 23, 0.65);
+        font-synthesis: none;
       }
 
       * {
         box-sizing: border-box;
       }
 
+      html {
+        scroll-behavior: smooth;
+      }
+
       body {
         margin: 0;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-          sans-serif;
-        background: radial-gradient(circle at top, #111827 0, #020617 55%);
+        font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        font-optical-sizing: auto;
+        background-color: var(--bg-deep);
+        background-image:
+          radial-gradient(
+            ellipse 120% 80% at 50% -30%,
+            rgba(45, 212, 191, 0.08),
+            transparent 55%
+          ),
+          radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.06), transparent 40%),
+          linear-gradient(180deg, #0f172a 0%, var(--bg-deep) 42%);
         color: var(--text);
         min-height: 100vh;
         display: flex;
         justify-content: center;
+        -webkit-font-smoothing: antialiased;
       }
 
       .page {
         width: 100%;
-        max-width: 960px;
-        padding: 1.5rem 1.25rem 3rem;
+        max-width: 980px;
+        padding: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 2.5vw, 1.5rem)
+          clamp(2rem, 5vw, 3.5rem);
       }
 
       header {
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-start;
         gap: 1rem;
-        margin-bottom: 1.5rem;
+        margin-bottom: clamp(1.25rem, 3vw, 2rem);
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border);
       }
 
-      header h1 {
-        font-size: 1.4rem;
-        margin: 0;
-        font-weight: 600;
-        letter-spacing: 0.03em;
+      .brand {
+        display: flex;
+        gap: 0.9rem;
+        align-items: flex-start;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        flex-shrink: 0;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 0.85rem;
+        background: linear-gradient(145deg, var(--accent) 0%, #0d9488 100%);
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+          0 12px 28px var(--accent-glow);
+        display: grid;
+        place-items: center;
+        color: var(--bg-deep);
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-text h1 {
+        font-size: clamp(1.35rem, 2.8vw, 1.6rem);
+        margin: 0 0 0.2rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+      }
+
+      .tagline {
+        font-size: 0.8125rem;
+        color: var(--muted);
+        line-height: 1.45;
+        max-width: 28rem;
       }
 
       .badge {
-        padding: 0.2rem 0.55rem;
+        flex-shrink: 0;
+        padding: 0.35rem 0.75rem;
         border-radius: 999px;
-        font-size: 0.75rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.08em;
-        border: 1px solid rgba(148, 163, 184, 0.6);
+        letter-spacing: 0.1em;
+        border: 1px solid var(--border-strong);
         color: var(--muted);
+        background: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(8px);
+        transition:
+          border-color 0.25s,
+          color 0.25s,
+          box-shadow 0.25s;
+      }
+
+      .badge.connecting {
+        animation: pulse-soft 1.6s ease-in-out infinite;
+      }
+
+      @keyframes pulse-soft {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.72;
+        }
+      }
+
+      .badge.live {
+        border-color: rgba(45, 212, 191, 0.7);
+        color: #99f6e4;
+        background: rgba(45, 212, 191, 0.09);
+      }
+
+      .badge.error {
+        border-color: rgba(248, 113, 113, 0.75);
+        color: #fecaca;
+        background: rgba(248, 113, 113, 0.09);
       }
 
       .grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-        gap: 1rem;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 1.125rem;
+        align-items: start;
       }
 
       @media (max-width: 768px) {
         .grid {
           grid-template-columns: minmax(0, 1fr);
         }
+
+        header {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .badge {
+          align-self: flex-start;
+        }
       }
 
       .card {
-        background: linear-gradient(145deg, #020617 0%, #020617 40%, #030712);
-        border-radius: 1rem;
-        padding: 1rem 1.1rem;
-        border: 1px solid rgba(148, 163, 184, 0.35);
-        box-shadow:
-          0 18px 40px rgba(15, 23, 42, 0.9),
-          0 0 0 1px rgba(15, 23, 42, 0.8);
+        position: relative;
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        padding: 1.15rem 1.25rem 1.25rem;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(45, 212, 191, 0.5),
+          transparent
+        );
+        opacity: 0.85;
+        pointer-events: none;
       }
 
       .card-header {
@@ -92,307 +220,531 @@
         justify-content: space-between;
         align-items: center;
         gap: 0.75rem;
-        margin-bottom: 0.75rem;
+        margin-bottom: 1rem;
       }
 
       .card-title {
-        font-size: 0.9rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.14em;
         color: var(--muted);
       }
 
       .status-pill {
-        padding: 0.25rem 0.7rem;
+        padding: 0.3rem 0.75rem;
         border-radius: 999px;
         font-size: 0.75rem;
-        font-weight: 500;
+        font-weight: 600;
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        border: 1px solid rgba(148, 163, 184, 0.4);
-        background: radial-gradient(
-          circle at top left,
-          rgba(148, 163, 184, 0.12),
-          transparent 60%
-        );
+        gap: 0.45rem;
+        border: 1px solid var(--border-strong);
+        background: rgba(15, 23, 42, 0.6);
+        transition:
+          border-color 0.2s,
+          background 0.2s;
       }
 
       .dot {
-        width: 0.45rem;
-        height: 0.45rem;
+        width: 0.5rem;
+        height: 0.5rem;
         border-radius: 999px;
         background: var(--muted);
+        box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.2);
       }
 
       .status-running .dot {
-        background: #22c55e;
+        background: #4ade80;
+        box-shadow: 0 0 10px rgba(74, 222, 128, 0.55);
+        animation: blink 2s ease-in-out infinite;
       }
 
       .status-interrupted .dot {
-        background: #f97316;
+        background: #fb923c;
+        box-shadow: 0 0 10px rgba(251, 146, 60, 0.45);
       }
 
       .status-idle .dot {
-        background: #6b7280;
+        background: #64748b;
+        box-shadow: none;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.55;
+        }
       }
 
       .status-running {
-        border-color: rgba(34, 197, 94, 0.6);
-        background: radial-gradient(
-          circle at top left,
-          rgba(34, 197, 94, 0.2),
-          transparent 60%
+        border-color: rgba(74, 222, 128, 0.45);
+        background: linear-gradient(
+          135deg,
+          rgba(74, 222, 128, 0.12),
+          rgba(15, 23, 42, 0.5)
         );
       }
 
       .status-interrupted {
-        border-color: rgba(249, 115, 22, 0.6);
-        background: radial-gradient(
-          circle at top left,
-          rgba(249, 115, 22, 0.2),
-          transparent 60%
+        border-color: rgba(251, 146, 60, 0.5);
+        background: linear-gradient(
+          135deg,
+          rgba(251, 146, 60, 0.14),
+          rgba(15, 23, 42, 0.5)
         );
       }
 
+      .lap-hero {
+        margin: 0.25rem 0 1.1rem;
+        padding: 1rem 1.05rem;
+        border-radius: 0.875rem;
+        background: rgba(2, 6, 23, 0.55);
+        border: 1px solid var(--border);
+      }
+
       .headline-time {
-        font-size: 2.4rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        margin: 0.2rem 0;
+        font-size: clamp(2.5rem, 6vw, 3.15rem);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+        letter-spacing: 0.06em;
+        margin: 0.15rem 0 0;
+        line-height: 1.05;
+        background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 0 40px rgba(45, 212, 191, 0.12);
+      }
+
+      .card:has(.status-running) .headline-time {
+        filter: drop-shadow(0 0 20px rgba(45, 212, 191, 0.15));
       }
 
       .headline-sub {
-        font-size: 0.85rem;
+        font-size: 0.875rem;
         color: var(--muted);
         display: flex;
         align-items: center;
-        gap: 0.35rem;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      #state-text {
+        font-weight: 500;
+        color: #e2e8f0;
       }
 
       .pill {
-        font-size: 0.7rem;
+        font-size: 0.625rem;
+        font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.12em;
-        padding: 0.15rem 0.5rem;
+        padding: 0.2rem 0.55rem;
         border-radius: 999px;
-        border: 1px solid rgba(148, 163, 184, 0.5);
+        border: 1px solid var(--border-strong);
       }
 
       .pill-warning {
-        border-color: rgba(249, 115, 22, 0.9);
+        border-color: rgba(251, 146, 60, 0.75);
         color: #fed7aa;
-        background: rgba(249, 115, 22, 0.12);
+        background: rgba(251, 146, 60, 0.1);
       }
 
       .pill-accent {
-        border-color: rgba(45, 212, 191, 0.9);
+        border-color: rgba(45, 212, 191, 0.75);
         color: #a5f3fc;
-        background: var(--accent-soft);
+        background: var(--accent-dim);
       }
 
       .muted {
         color: var(--muted);
       }
 
-      .rows {
+      .stat-grid {
         display: grid;
-        gap: 0.35rem;
-        margin-top: 0.6rem;
-        font-size: 0.85rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+        margin-bottom: 1.1rem;
       }
 
-      .row {
-        display: flex;
-        justify-content: space-between;
+      @media (max-width: 520px) {
+        .stat-grid {
+          grid-template-columns: 1fr;
+        }
       }
 
-      .row span:last-child {
+      .stat-card {
+        padding: 0.55rem 0.65rem;
+        border-radius: 0.65rem;
+        background: rgba(15, 23, 42, 0.45);
+        border: 1px solid var(--border);
+      }
+
+      .stat-card .stat-label {
+        display: block;
+        font-size: 0.6875rem;
+        font-weight: 500;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.2rem;
+      }
+
+      .stat-card .stat-value {
+        font-size: 0.8125rem;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+        color: var(--text);
+        word-break: break-word;
+        line-height: 1.35;
       }
 
       .controls {
         display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-top: 0.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+      }
+
+      .control-row {
+        display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-top: 0.5rem;
+        align-items: center;
+        gap: 0.5rem 0.65rem;
+      }
+
+      .control-label {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        width: 100%;
+        margin-bottom: -0.15rem;
       }
 
       .field {
         display: flex;
         align-items: center;
-        gap: 0.4rem;
-        font-size: 0.85rem;
+        gap: 0.45rem;
+        font-size: 0.8125rem;
+      }
+
+      .field label {
+        color: #cbd5e1;
+        font-weight: 500;
+        white-space: nowrap;
       }
 
       input[type="number"] {
-        width: 4rem;
-        padding: 0.25rem 0.4rem;
-        border-radius: 0.5rem;
-        border: 1px solid rgba(148, 163, 184, 0.6);
-        background: rgba(15, 23, 42, 0.9);
+        width: 4.25rem;
+        padding: 0.4rem 0.5rem;
+        border-radius: 0.55rem;
+        border: 1px solid var(--border-strong);
+        background: rgba(2, 6, 23, 0.65);
         color: var(--text);
         font: inherit;
+        font-variant-numeric: tabular-nums;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+
+      input[type="number"]:hover {
+        border-color: rgba(148, 163, 184, 0.55);
+      }
+
+      input[type="number"]:focus {
+        outline: none;
+        border-color: rgba(45, 212, 191, 0.65);
+        box-shadow: 0 0 0 3px var(--accent-dim);
       }
 
       button {
-        padding: 0.35rem 0.7rem;
+        padding: 0.45rem 0.9rem;
         border-radius: 999px;
         border: none;
-        font-size: 0.8rem;
-        font-weight: 500;
-        letter-spacing: 0.06em;
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.07em;
         text-transform: uppercase;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 0.35rem;
-        background: radial-gradient(circle at top left, #22c55e, #16a34a);
+        background: linear-gradient(165deg, #34d399 0%, #059669 100%);
         color: #022c22;
         box-shadow:
-          0 10px 25px rgba(16, 185, 129, 0.35),
-          0 0 0 1px rgba(22, 163, 74, 0.7);
+          0 2px 4px rgba(0, 0, 0, 0.15),
+          0 10px 24px rgba(16, 185, 129, 0.28);
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.2s,
+          filter 0.2s;
+      }
+
+      button:hover {
+        filter: brightness(1.04);
+        box-shadow:
+          0 4px 8px rgba(0, 0, 0, 0.12),
+          0 14px 32px rgba(16, 185, 129, 0.35);
+      }
+
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
       }
 
       button.secondary {
-        background: rgba(15, 23, 42, 0.95);
-        color: var(--muted);
+        background: rgba(15, 23, 42, 0.9);
+        color: #cbd5e1;
         box-shadow:
-          0 10px 25px rgba(15, 23, 42, 0.9),
-          0 0 0 1px rgba(148, 163, 184, 0.7);
+          0 2px 4px rgba(0, 0, 0, 0.12),
+          0 0 0 1px var(--border-strong);
+      }
+
+      button.secondary:hover {
+        background: rgba(30, 41, 59, 0.95);
+        color: #f1f5f9;
+      }
+
+      button.warning {
+        background: linear-gradient(165deg, #fb923c 0%, #ea580c 100%);
+        color: #431407;
+        box-shadow:
+          0 2px 4px rgba(0, 0, 0, 0.15),
+          0 10px 24px rgba(234, 88, 12, 0.28);
+      }
+
+      button.warning:hover {
+        box-shadow:
+          0 4px 8px rgba(0, 0, 0, 0.12),
+          0 14px 32px rgba(234, 88, 12, 0.35);
       }
 
       button:active {
         transform: translateY(1px);
-        box-shadow:
-          0 4px 12px rgba(15, 23, 42, 0.8),
-          0 0 0 1px rgba(22, 163, 74, 0.7);
       }
 
-      button.secondary:active {
-        box-shadow:
-          0 4px 12px rgba(15, 23, 42, 0.8),
-          0 0 0 1px rgba(148, 163, 184, 0.7);
+      .table-wrap {
+        max-height: min(340px, 52vh);
+        overflow: auto;
+        margin-top: 0.35rem;
+        border-radius: 0.65rem;
+        border: 1px solid var(--border);
+        background: rgba(2, 6, 23, 0.35);
+        scrollbar-gutter: stable;
+      }
+
+      .table-wrap::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      .table-wrap::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.5);
+        border-radius: 4px;
+      }
+
+      .table-wrap::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.45);
+        border-radius: 4px;
       }
 
       table {
         width: 100%;
         border-collapse: collapse;
-        margin-top: 0.5rem;
-        font-size: 0.78rem;
+        font-size: 0.8125rem;
       }
 
       th,
       td {
         text-align: left;
-        padding: 0.35rem 0.4rem;
-        border-bottom: 1px solid rgba(31, 41, 55, 0.95);
+        padding: 0.5rem 0.65rem;
+        border-bottom: 1px solid rgba(30, 41, 55, 0.85);
       }
 
-      th {
-        font-weight: 500;
+      thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        font-weight: 600;
         color: var(--muted);
         text-transform: uppercase;
-        letter-spacing: 0.12em;
-        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        font-size: 0.625rem;
+        background: rgba(15, 23, 42, 0.92);
+        backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--border);
       }
 
-      tr.highlight {
-        background: rgba(15, 118, 110, 0.18);
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr:hover td {
+        background: rgba(15, 23, 42, 0.35);
+      }
+
+      td {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+      }
+
+      tr.highlight td {
+        background: rgba(45, 212, 191, 0.09);
+      }
+
+      tr.highlight:hover td {
+        background: rgba(45, 212, 191, 0.12);
       }
 
       .tag {
-        padding: 0.1rem 0.35rem;
+        padding: 0.15rem 0.4rem;
         border-radius: 999px;
-        border: 1px solid rgba(148, 163, 184, 0.6);
-        font-size: 0.68rem;
+        border: 1px solid var(--border-strong);
+        font-size: 0.625rem;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.08em;
       }
 
       .tag-interrupted {
-        border-color: rgba(249, 115, 22, 0.9);
+        border-color: rgba(251, 146, 60, 0.75);
         color: #fed7aa;
-        background: rgba(249, 115, 22, 0.1);
+        background: rgba(251, 146, 60, 0.1);
       }
 
       .tag-best {
-        border-color: rgba(45, 212, 191, 0.9);
+        border-color: rgba(45, 212, 191, 0.75);
         color: #a5f3fc;
         background: rgba(45, 212, 191, 0.12);
       }
 
+      .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        align-items: center;
+      }
+
       .footer-note {
-        margin-top: 0.75rem;
+        margin-top: 0.9rem;
         font-size: 0.75rem;
+        line-height: 1.55;
         color: var(--muted);
       }
 
       .modal-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(2, 6, 23, 0.7);
+        background: rgba(2, 6, 23, 0.72);
+        backdrop-filter: blur(6px);
         display: none;
         align-items: center;
         justify-content: center;
         padding: 1rem;
         z-index: 50;
+        opacity: 0;
+        transition: opacity 0.22s ease;
       }
 
       .modal-backdrop.open {
         display: flex;
+        opacity: 1;
       }
 
       .modal-card {
-        width: min(420px, 100%);
-        background: #020617;
-        border: 1px solid rgba(148, 163, 184, 0.45);
-        border-radius: 0.9rem;
-        padding: 1rem;
-        box-shadow: 0 20px 45px rgba(2, 6, 23, 0.9);
+        width: min(440px, 100%);
+        background: var(--card-bg);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius);
+        padding: 1.25rem 1.35rem;
+        box-shadow: var(--shadow-card);
+        transform: translateY(8px) scale(0.98);
+        transition:
+          transform 0.22s ease,
+          opacity 0.22s ease;
+        opacity: 0.92;
+      }
+
+      .modal-backdrop.open .modal-card {
+        transform: translateY(0) scale(1);
+        opacity: 1;
       }
 
       .modal-title {
-        margin: 0 0 0.4rem;
-        font-size: 1rem;
+        margin: 0 0 0.45rem;
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
       }
 
       .modal-text {
-        margin: 0 0 0.8rem;
-        font-size: 0.85rem;
+        margin: 0 0 1rem;
+        font-size: 0.875rem;
+        line-height: 1.55;
         color: var(--muted);
       }
 
       .modal-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.45rem;
+        gap: 0.5rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .badge.connecting {
+          animation: none;
+        }
+
+        .status-running .dot {
+          animation: none;
+        }
       }
     </style>
   </head>
   <body>
     <div class="page">
       <header>
-        <div>
-          <h1>Slotcar Zeitmessung</h1>
-          <div class="muted" style="font-size: 0.8rem">
-            Eine Bahn · einfache Session · robuste Zeiten
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">SC</div>
+          <div class="brand-text">
+            <h1>Slotcar Zeitmessung</h1>
+            <p class="tagline">
+              Eine Bahn, eine Session – klare Rundenzeiten und zuverlässige
+              Unterbrechungserkennung.
+            </p>
           </div>
         </div>
-        <div class="badge" id="connection-badge">Verbinde ...</div>
+        <div class="badge connecting" id="connection-badge">Verbinde …</div>
       </header>
 
       <div class="grid">
         <section class="card">
           <div class="card-header">
-            <div class="card-title">Session & Runden</div>
+            <div class="card-title">Session &amp; Runden</div>
             <div id="status-pill" class="status-pill status-idle">
               <span class="dot"></span>
-              <span id="status-label">Idle</span>
+              <span id="status-label">Leerlauf</span>
             </div>
           </div>
 
-          <div>
+          <div class="lap-hero">
             <div class="headline-sub">
               <span id="state-text">Bereit</span>
               <span id="state-pill" class="pill pill-accent" style="display: none"
@@ -402,47 +754,64 @@
             <div id="current-lap-time" class="headline-time">00:00,000</div>
           </div>
 
-          <div class="rows">
-            <div class="row">
-              <span>Letzte Runde</span>
-              <span id="last-lap">-</span>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <span class="stat-label">Letzte Runde</span>
+              <span class="stat-value" id="last-lap">-</span>
             </div>
-            <div class="row">
-              <span>Beste Runde</span>
-              <span id="best-lap">-</span>
+            <div class="stat-card">
+              <span class="stat-label">Beste Runde</span>
+              <span class="stat-value" id="best-lap">-</span>
             </div>
-            <div class="row">
-              <span>Letzter Sensor</span>
-              <span id="last-sensor">-</span>
+            <div class="stat-card">
+              <span class="stat-label">Letzter Sensor</span>
+              <span class="stat-value" id="last-sensor">-</span>
             </div>
-            <div class="row">
-              <span>Erkannte Sensoren</span>
-              <span id="seen-sensors">-</span>
+            <div class="stat-card">
+              <span class="stat-label">Erkannte Sensoren</span>
+              <span class="stat-value" id="seen-sensors">-</span>
+            </div>
+            <div class="stat-card" style="grid-column: 1 / -1">
+              <span class="stat-label">Unterbrechung nach</span>
+              <span class="stat-value" id="interruption-timeout">-</span>
             </div>
           </div>
 
           <div class="controls">
-            <div class="field">
-              <label for="start-sensor-input">Startsensor</label>
-              <input
-                type="number"
-                id="start-sensor-input"
-                min="0"
-                step="1"
-                inputmode="numeric"
-              />
-              <button id="btn-set-start-sensor" type="button">
-                <span>Setzen</span>
-              </button>
+            <span class="control-label">Einstellungen</span>
+            <div class="control-row">
+              <div class="field">
+                <label for="interruption-timeout-input">Timeout (s)</label>
+                <input
+                  type="number"
+                  id="interruption-timeout-input"
+                  min="0.5"
+                  step="0.1"
+                  inputmode="decimal"
+                />
+                <button id="btn-set-interruption-timeout" type="button">
+                  Speichern
+                </button>
+              </div>
+              <div class="field">
+                <label for="start-sensor-input">Startsensor</label>
+                <input
+                  type="number"
+                  id="start-sensor-input"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                />
+                <button id="btn-set-start-sensor" type="button">Setzen</button>
+              </div>
             </div>
-            <div class="field">
-              <button id="btn-trigger-interruption" type="button">
+            <span class="control-label">Aktionen</span>
+            <div class="control-row">
+              <button id="btn-trigger-interruption" type="button" class="warning">
                 Unterbrechung
               </button>
-            </div>
-            <div class="field">
               <button id="btn-reset" type="button" class="secondary">
-                Session zuruecksetzen
+                Session zurücksetzen
               </button>
             </div>
           </div>
@@ -453,7 +822,7 @@
             <div class="card-title">Rundentabelle</div>
           </div>
 
-          <div style="max-height: 320px; overflow: auto">
+          <div class="table-wrap">
             <table>
               <thead>
                 <tr>
@@ -471,9 +840,9 @@
           </div>
 
           <div class="footer-note">
-            Langsame Runden mit Abflug werden bewusst gezaehlt. Die laufende
-            Runde bleibt aktiv, bis der Startsensor erneut ausgeloest wird oder
-            du die Session zuruecksetzt.
+            Eine Unterbrechung wird erkannt, wenn länger als der eingestellte
+            Timeout kein Sensor mehr auslöst. Die Rundenzählung läuft weiter am
+            Startsensor.
           </div>
         </section>
       </div>
@@ -497,6 +866,11 @@
     </div>
 
     <script>
+      function formatSeconds(ms) {
+        if (ms == null || isNaN(ms)) return "-";
+        return `${(ms / 1000).toFixed(1)}s`;
+      }
+
       function formatTime(ms) {
         if (ms == null || isNaN(ms)) return "00:00,000";
         const totalSeconds = Math.floor(ms / 1000);
@@ -531,6 +905,12 @@
         const lastLapEl = document.getElementById("last-lap");
         const bestLapEl = document.getElementById("best-lap");
         const lastSensorEl = document.getElementById("last-sensor");
+        const interruptionTimeoutInput = document.getElementById(
+          "interruption-timeout-input",
+        );
+        const interruptionTimeoutEl = document.getElementById(
+          "interruption-timeout",
+        );
         const startSensorInput = document.getElementById("start-sensor-input");
         const seenSensorsEl = document.getElementById("seen-sensors");
 
@@ -543,21 +923,21 @@
 
         if (status === "running") {
           statusPill.classList.add("status-running");
-          statusLabel.textContent = "Running";
+          statusLabel.textContent = "Läuft";
           stateText.textContent = isInit
-            ? "Initialisierung: fahre ein paar Runden"
-            : "Laeuft";
+            ? "Initialisierung: ein paar Runden fahren"
+            : "Läuft";
         } else if (status === "interrupted") {
           statusPill.classList.add("status-interrupted");
-          statusLabel.textContent = "Interrupted";
+          statusLabel.textContent = "Unterbrochen";
           stateText.textContent = isInit
             ? "Initialisierung unterbrochen"
             : "Unterbrechung erkannt";
         } else {
           statusPill.classList.add("status-idle");
-          statusLabel.textContent = "Idle";
+          statusLabel.textContent = "Leerlauf";
           stateText.textContent = isInit
-            ? "Bereit fuer Initialisierungsrunden"
+            ? "Bereit für Initialisierungsrunden"
             : "Bereit";
         }
 
@@ -611,6 +991,18 @@
           lastSensorEl.textContent = "-";
         }
 
+        if (snapshot.interruptionTimeoutMs != null) {
+          interruptionTimeoutInput.value = (
+            snapshot.interruptionTimeoutMs / 1000
+          ).toFixed(1);
+        } else {
+          interruptionTimeoutInput.value = "";
+        }
+
+        interruptionTimeoutEl.textContent = formatSeconds(
+          snapshot.interruptionTimeoutMs,
+        );
+
         if (snapshot.startSensorId != null) {
           startSensorInput.value = snapshot.startSensorId;
         } else {
@@ -650,8 +1042,7 @@
 
             if (lap.interrupted || lap.isBest || lap.notes) {
               const wrap = document.createElement("div");
-              wrap.style.display = "flex";
-              wrap.style.gap = "0.25rem";
+              wrap.className = "tag-row";
 
               if (lap.interrupted) {
                 const tag = document.createElement("span");
@@ -697,6 +1088,12 @@
       }
 
       function setupControls() {
+        const interruptionTimeoutInput = document.getElementById(
+          "interruption-timeout-input",
+        );
+        const btnSetInterruptionTimeout = document.getElementById(
+          "btn-set-interruption-timeout",
+        );
         const startSensorInput = document.getElementById("start-sensor-input");
         const btnSetStart = document.getElementById("btn-set-start-sensor");
         const btnTriggerInterruption = document.getElementById(
@@ -717,6 +1114,19 @@
           setInterruptionModalOpen(false);
         }
 
+        btnSetInterruptionTimeout.addEventListener("click", async () => {
+          const seconds = parseFloat(interruptionTimeoutInput.value);
+          if (Number.isNaN(seconds) || seconds <= 0) return;
+          try {
+            await postJson("/api/interruption-timeout", {
+              interruptionTimeoutMs: Math.round(seconds * 1000),
+            });
+          } catch (e) {
+            console.error(e);
+            alert("Konnte Timeout nicht speichern.");
+          }
+        });
+
         btnSetStart.addEventListener("click", async () => {
           const id = parseInt(startSensorInput.value, 10);
           if (Number.isNaN(id)) return;
@@ -732,7 +1142,7 @@
           try {
             const result = await postJson("/api/interrupt", {});
             if (!result?.ok) {
-              alert("Zurzeit gibt es keine laufende Runde fuer eine Unterbrechung.");
+              alert("Zurzeit gibt es keine laufende Runde für eine Unterbrechung.");
             }
           } catch (e) {
             console.error(e);
@@ -741,14 +1151,14 @@
         });
 
         btnReset.addEventListener("click", async () => {
-          if (!confirm("Session wirklich zuruecksetzen?")) return;
+          if (!confirm("Session wirklich zurücksetzen?")) return;
           try {
             await postJson("/api/reset", {});
             interruptionModalHandledLapStartMs = null;
             setInterruptionModalOpen(false);
           } catch (e) {
             console.error(e);
-            alert("Konnte Session nicht zuruecksetzen.");
+            alert("Konnte Session nicht zurücksetzen.");
           }
         });
 
@@ -795,14 +1205,15 @@
 
         es.onopen = () => {
           badge.textContent = "Live verbunden";
-          badge.style.borderColor = "rgba(45, 212, 191, 0.9)";
-          badge.style.color = "#a5f3fc";
+          badge.classList.remove("connecting");
+          badge.classList.add("live");
+          badge.classList.remove("error");
         };
 
         es.onerror = () => {
           badge.textContent = "Verbindung getrennt";
-          badge.style.borderColor = "rgba(248, 113, 113, 0.9)";
-          badge.style.color = "#fecaca";
+          badge.classList.remove("connecting", "live");
+          badge.classList.add("error");
         };
 
         es.onmessage = (event) => {

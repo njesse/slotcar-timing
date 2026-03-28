@@ -7,8 +7,8 @@ from typing import List, Optional
 from app.models import Lap, SensorEvent, SessionSnapshot, SessionStatus
 
 
-# Runden liegen typischerweise bei ca. 2-5s, daher bewusst striktere Defaults.
-INTERRUPTION_TIMEOUT_SECONDS = 5.0
+# Default fuer automatische Unterbrechungserkennung.
+DEFAULT_INTERRUPTION_TIMEOUT_MS = 3000
 MIN_LAP_DURATION_MS = 1000  # zu kurze Runden ignorieren (Fehlmessungen)
 INTERRUPTION_LABEL_PAUSE = "pause"
 INTERRUPTION_LABEL_TECHNICAL_DEFECT = "technical_defect"
@@ -32,6 +32,7 @@ class SessionManager:
         self.start_sensor_id: Optional[int] = None
         self.last_sensor_id: Optional[int] = None
         self.last_event_at_ms: Optional[int] = None
+        self.interruption_timeout_ms: int = DEFAULT_INTERRUPTION_TIMEOUT_MS
         # Initialisierungsphase, bis ein Startsensor gesetzt wurde
         self.initialization_mode: bool = True
         self.seen_sensors: List[int] = []
@@ -105,6 +106,10 @@ class SessionManager:
             # Sobald ein Startsensor gesetzt ist, verlassen wir den Initialisierungsmodus.
             self.initialization_mode = False
 
+    def set_interruption_timeout_ms(self, interruption_timeout_ms: int) -> None:
+        with self._lock:
+            self.interruption_timeout_ms = max(500, interruption_timeout_ms)
+
     def set_current_lap_interruption_label(self, label: str) -> bool:
         with self._lock:
             if label not in (
@@ -144,8 +149,8 @@ class SessionManager:
         now_ms = int(time.time() * 1000)
         with self._lock:
             if self.status == SessionStatus.RUNNING and self.last_event_at_ms is not None:
-                diff_s = (now_ms - self.last_event_at_ms) / 1000.0
-                if diff_s > INTERRUPTION_TIMEOUT_SECONDS:
+                diff_ms = now_ms - self.last_event_at_ms
+                if diff_ms > self.interruption_timeout_ms:
                     self._mark_interrupted_unlocked()
 
     def get_snapshot(self) -> SessionSnapshot:
@@ -168,6 +173,7 @@ class SessionManager:
                 currentLapTimeMs=current_lap_time_ms,
                 currentLapInterrupted=self.current_lap_interrupted,
                 currentLapInterruptionLabel=self.current_lap_interruption_label,
+                interruptionTimeoutMs=self.interruption_timeout_ms,
                 initializationMode=self.initialization_mode,
                 seenSensors=list(self.seen_sensors),
                 startSensorId=self.start_sensor_id,

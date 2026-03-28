@@ -10,7 +10,12 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.mqtt_client import MqttClientWrapper
 from app.core.session_manager import SessionManager
-from app.models import InterruptionLabelUpdate, SessionSnapshot, StartSensorUpdate
+from app.models import (
+    InterruptionLabelUpdate,
+    InterruptionTimeoutUpdate,
+    SessionSnapshot,
+    StartSensorUpdate,
+)
 
 
 app = FastAPI(title="Slotcar Zeitmessung")
@@ -59,6 +64,12 @@ async def get_session() -> SessionSnapshot:
 @app.post("/api/start-sensor")
 async def set_start_sensor(update: StartSensorUpdate) -> dict:
     session_manager.set_start_sensor(update.sensorId)
+    return {"ok": True}
+
+
+@app.post("/api/interruption-timeout")
+async def set_interruption_timeout(update: InterruptionTimeoutUpdate) -> dict:
+    session_manager.set_interruption_timeout_ms(update.interruptionTimeoutMs)
     return {"ok": True}
 
 
